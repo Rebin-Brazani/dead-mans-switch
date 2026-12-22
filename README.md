@@ -62,3 +62,41 @@ New accounts you register get a random secret and a QR code to scan.
 - **Secure session and logout**: HttpOnly + SameSite=Lax cookie, 30 min lifetime, new session on login, POST-only logout. Logout bumps a per-user `session_epoch`, so copies of the old cookie stop working too.
 - **Step-up check**: changing the trusted contact or interval needs a fresh TOTP code, so a stolen session cannot redirect the message.
 - **Own data only**: every query in `dms/switch.py` is scoped by the session's user id; no route takes a switch id.
+
+## Run with Docker
+
+The image uses a pinned slim Python base (`python:3.13.18-slim-trixie`) and runs as a non-root
+user (UID 10001). Flask listens on `0.0.0.0:5000` inside the container. Secrets are never baked
+into the image: `.dockerignore` keeps `.env`, `.git` and `venv` out, and the values are passed in at run time.
+
+```bash
+python tools/gen_env.py                                   # creates .env (values without quotes)
+docker build -t myapp:v1 .
+docker run -p 5000:5000 --env-file .env myapp:v1          # http://localhost:5000
+docker run --rm myapp:v1 ls -a                            # check: no .env in the image
+```
+
+On first start the container creates the SQLite database with the test accounts in `instance/`.
+To get a TOTP code from a running container: `docker exec <container> python tools/totp_now.py alice`.
+
+## Run on Kubernetes (Docker Desktop)
+
+Turn on Kubernetes in Docker Desktop (Settings > Kubernetes), build the image as shown above, then:
+
+```bash
+kubectl create secret generic myapp-env --from-env-file=.env
+kubectl apply -f deployment.yaml -f service.yaml
+kubectl get pods                                          # 2 pods, both READY 1/1
+kubectl port-forward service/myapp 5000:5000              # http://localhost:5000
+```
+
+- `deployment.yaml`: 2 replicas of `myapp:v1` (fixed tag, `imagePullPolicy: IfNotPresent`), env
+  from the `myapp-env` Secret, readiness and liveness probes on `/`, non-root.
+- `service.yaml`: ClusterIP service `myapp` on port 5000.
+
+Self-healing demo: `kubectl delete pod <one-pod-name>` in one terminal and `kubectl get pods -w`
+in another. The Deployment starts a replacement straight away.
+
+Each pod has its own SQLite file, so this setup is for the demo only (it does not share data between replicas).
+
+Clean up: `kubectl delete -f service.yaml -f deployment.yaml && kubectl delete secret myapp-env`
