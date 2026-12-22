@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}A message for you{% endblock %}
+{% block content %}
+<h1>A message from {{ sw.username }}</h1>
+<p>Dear {{ sw.contact_name }}, {{ sw.username }} chose you as their trusted contact and did not check in,
+so this message has been released to you.</p>
+<pre class="card sealed">{{ message }}</pre>
+{% endblock %}

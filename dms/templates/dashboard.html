@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Your switch</h1>
+{% if sw.released_at %}
+  <p class="status released">Released on {{ sw.released_at[:16].replace('T', ' ') }} UTC. Your trusted contact has been sent the link.</p>
+{% else %}
+  <p class="status {{ 'overdue' if overdue else 'armed' }}">
+    {% if overdue %}Overdue: check in now. It will be released at the next sweep.
+    {% else %}Armed. Next check-in due by {{ deadline.strftime('%Y-%m-%d %H:%M') }} UTC.{% endif %}
+  </p>
+{% endif %}
+<dl class="card">
+  <dt>Last check-in</dt><dd>{{ sw.last_checkin[:16].replace('T', ' ') }} UTC</dd>
+  <dt>Interval</dt><dd>every {{ sw.interval_days }} day(s)</dd>
+  <dt>Sealed message</dt><dd>{{ 'Saved (encrypted)' if sw.message_enc else 'Not written yet' }}</dd>
+  <dt>Trusted contact</dt><dd>{{ sw.contact_name ~ ' <' ~ sw.contact_email ~ '>' if sw.contact_email else 'Not set' }}</dd>
+</dl>
+{% if not ready and not sw.released_at %}<p>Write a message and choose a contact to arm your switch.</p>{% endif %}
+{% if not sw.released_at %}
+<h2>Check in</h2>
+<form method="post" action="{{ url_for('switch.checkin') }}" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Code from your authenticator <input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code"></label>
+  <button type="submit">I'm here: reset my timer</button>
+</form>
+{% endif %}
+{% endblock %}

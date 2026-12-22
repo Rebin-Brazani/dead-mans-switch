@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<h1>Create an account</h1>
+<form method="post" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Username <input name="username" required pattern="[a-z0-9_]{3,20}" maxlength="20" autocomplete="username"></label>
+  <small>3-20 lowercase letters, digits or _</small>
+  <label>Password <input type="password" name="password" required minlength="12" maxlength="128" autocomplete="new-password"></label>
+  <small>At least 12 characters, with a letter and a digit</small>
+  <button type="submit">Register</button>
+</form>
+{% endblock %}

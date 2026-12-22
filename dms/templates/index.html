@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>If you go quiet, your message gets delivered.</h1>
+<p>Write a sealed message and choose a trusted contact. Check in with a code from your
+authenticator app before your timer runs out. If you miss the deadline, your contact
+receives a private, expiring link to the message.</p>
+<p>{% if g.user %}<a class="button" href="{{ url_for('switch.dashboard') }}">Go to your dashboard</a>
+{% else %}<a class="button" href="{{ url_for('auth.register') }}">Create an account</a>
+<a href="{{ url_for('auth.login') }}">or log in</a>{% endif %}</p>
+{% endblock %}

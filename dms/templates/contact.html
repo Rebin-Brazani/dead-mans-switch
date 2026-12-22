@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Trusted contact{% endblock %}
+{% block content %}
+<h1>Trusted contact</h1>
+<form method="post" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Name <input name="contact_name" value="{{ sw.contact_name or '' }}" maxlength="50" required></label>
+  <label>Email <input type="email" name="contact_email" value="{{ sw.contact_email or '' }}" maxlength="254" required></label>
+  <label>Check-in interval
+    <select name="interval_days">
+      {% for d in intervals %}<option value="{{ d }}" {{ 'selected' if d == sw.interval_days }}>every {{ d }} day(s)</option>{% endfor %}
+    </select>
+  </label>
+  <label>Code from your authenticator <input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code"></label>
+  <small>Needed so that a stolen login session cannot redirect your message.</small>
+  <button type="submit">Save contact</button>
+</form>
+{% endblock %}

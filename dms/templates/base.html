@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dead Man's Switch{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="{{ url_for('index') }}">Dead Man's Switch</a>
+  <nav>
+    {% if g.user %}
+      <a href="{{ url_for('switch.dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('switch.message') }}">Sealed message</a>
+      <a href="{{ url_for('switch.contact') }}">Trusted contact</a>
+      {% if g.user.role == 'admin' %}<a href="{{ url_for('admin.overview') }}">Admin</a>{% endif %}
+      <form class="inline" method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="link" type="submit">Log out ({{ g.user.username }})</button>
+      </form>
+    {% else %}
+      <a href="{{ url_for('auth.login') }}">Log in</a>
+      <a href="{{ url_for('auth.register') }}">Register</a>
+    {% endif %}
+  </nav>
+</header>
+<main>
+  {% with messages = get_flashed_messages() %}
+    {% for m in messages %}<p class="flash">{{ m }}</p>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer>Course project. Invented data only. Runs on localhost.</footer>
+</body>
+</html>

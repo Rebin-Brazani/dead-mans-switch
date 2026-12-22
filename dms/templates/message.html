@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Sealed message{% endblock %}
+{% block content %}
+<h1>Your sealed message</h1>
+<p>Stored encrypted. Only your trusted contact will see it, and only if you miss a check-in.</p>
+<form method="post" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Message <textarea name="message" rows="10" maxlength="2000" required>{{ current }}</textarea></label>
+  <button type="submit">Save message</button>
+</form>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<h1>Admin: switch status</h1>
+<p>Admins see status only. Messages and contact details stay private to each user.</p>
+<table>
+  <thead><tr><th>User</th><th>Role</th><th>Interval</th><th>Deadline (UTC)</th><th>Message</th><th>Contact</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for u in users %}
+    <tr><td>{{ u.username }}</td><td>{{ u.role }}</td><td>{{ u.interval_days }} d</td>
+      <td>{{ u.deadline.strftime('%Y-%m-%d %H:%M') }}</td><td>{{ 'yes' if u.has_message else 'no' }}</td>
+      <td>{{ 'yes' if u.has_contact else 'no' }}</td><td class="{{ u.status }}">{{ u.status }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<form method="post" action="{{ url_for('admin.sweep') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit">Run release sweep now</button>
+</form>
+{% endblock %}
