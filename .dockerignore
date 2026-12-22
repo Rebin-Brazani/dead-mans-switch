@@ -1,0 +1,35 @@
+# Secrets: never bake them into the image. Pass them at run time instead
+# (docker run --env-file .env / Kubernetes Secret).
+.env
+.env.*
+!.env.example
+
+# Git history and CI config
+.git
+.gitignore
+.github
+
+# Local virtual environments
+venv
+.venv
+
+# Runtime data (database, logs, outbox) is created inside the container
+instance
+
+# Python caches
+__pycache__
+*.pyc
+.pytest_cache
+
+# Not needed to run the app
+tests
+attacks
+docs
+*.md
+
+# Docker / Kubernetes files themselves
+Dockerfile
+.dockerignore
+k8s
+*.yaml
+*.yml
