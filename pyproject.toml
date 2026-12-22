@@ -1,0 +1,6 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]
+
+[tool.bandit]
+exclude_dirs = ["venv", ".venv", "tests"]
